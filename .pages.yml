@@ -68,12 +68,16 @@ content:
             - { value: 1, label: "H — Recommandé" }
             - { value: 0, label: "Bof" }
       - name: photo
-        label: Photo
+        label: "Photo (envoi)"
         type: image
-        description: "Image envoyée ici, ou adresse d'une image en ligne."
+        description: "Image envoyée dans le site (dossier assets)."
         options:
           path: assets/spectacles
           extensions: [jpg, jpeg, png, webp]
+      - name: photo_url
+        label: "Photo (adresse web)"
+        type: string
+        description: "Pour une image hébergée ailleurs (https://…). Utilisée seulement si aucune photo n'est envoyée ci-dessus."
       - name: description
         label: Résumé court (cartes)
         type: text
@@ -147,12 +151,16 @@ content:
         type: string
         description: "Facultatif, ex. Déjà vu, Déjà reco"
       - name: photo
-        label: Visuel
+        label: "Visuel (envoi)"
         type: image
-        description: "Sans visuel, un 🎭 s'affiche."
+        description: "Image envoyée dans le site (dossier assets). Sans visuel, un 🎭 s'affiche."
         options:
           path: assets/spectacles/avignon-2026
           extensions: [jpg, jpeg, png, webp]
+      - name: photo_url
+        label: "Photo (adresse web)"
+        type: string
+        description: "Pour une image hébergée ailleurs (https://…). Utilisée seulement si aucune photo n'est envoyée ci-dessus."
       - name: compagnie
         label: Compagnie / commentaire
         type: string
@@ -229,12 +237,16 @@ content:
         type: string
         description: "Facultatif, ex. Déjà vu, Déjà reco"
       - name: photo
-        label: Visuel
+        label: "Visuel (envoi)"
         type: image
-        description: "Sans visuel, un 🎭 s'affiche."
+        description: "Image envoyée dans le site (dossier assets). Sans visuel, un 🎭 s'affiche."
         options:
           path: assets/spectacles
           extensions: [jpg, jpeg, png, webp]
+      - name: photo_url
+        label: "Photo (adresse web)"
+        type: string
+        description: "Pour une image hébergée ailleurs (https://…). Utilisée seulement si aucune photo n'est envoyée ci-dessus."
       - name: compagnie
         label: Compagnie / commentaire
         type: string

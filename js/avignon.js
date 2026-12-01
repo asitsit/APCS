@@ -31,7 +31,7 @@
   function card(s) {
     const note   = Number(s.note) || 0;
     const style  = STYLES.includes(s.style) ? s.style : 'theatre';
-    const photo  = safeUrl(s.photo);
+    const photo  = safeUrl(s.photo || s.photo_url); /* envoyée, sinon adresse web */
     const lien   = safeUrl(s.lien);
     const photoHTML = photo
       ? `<div class="avi-card__photo"><img src="${esc(photo)}" alt="${esc(s.titre)}" loading="lazy"></div>`
