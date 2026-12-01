@@ -27,15 +27,15 @@
   /* ── Initialisation ── */
   async function init() {
     try {
-      const [sRes, lRes] = await Promise.all([
-        fetch(`${SUPA_URL}/rest/v1/spectacles?select=id,likes_seed`, { headers: SUPA_HEADERS }),
+      /* Base historique : likes_seed dans data/spectacles.json ; vrais likes : Supabase */
+      const [spectaclesData, lRes] = await Promise.all([
+        window.apcsSpectacles || Promise.resolve([]),
         fetch(`${SUPA_URL}/rest/v1/likes?select=spectacle_id,user_token`, { headers: SUPA_HEADERS }),
       ]);
-      const spectaclesData = await sRes.json();
-      const likesData      = await lRes.json();
+      const likesData = await lRes.json();
 
       if (Array.isArray(spectaclesData)) {
-        spectaclesData.forEach(s => { seeds[s.id] = s.likes_seed || 0; });
+        spectaclesData.forEach(s => { seeds[s.id] = Number(s.likes_seed) || 0; });
       }
 
       realCounts = {};

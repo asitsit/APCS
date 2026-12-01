@@ -200,16 +200,17 @@
   </main>
 
   <script src="js/supabase-config.js"></script>
-  <!-- Script de chargement dynamique depuis Supabase -->
+  <script src="js/data.js"></script>
+  <!-- Chargement des spectacles depuis data/spectacles.json -->
   <script>
   (function() {
+    const esc = window.apcsEsc;
     const TYPE_LABELS = { spectacle: 'Spectacle', recommandation: 'Recommandation', communaute: 'Sortie de la communauté' };
 
     function normalize(str) {
       return (str || '')
         .normalize('NFD').replace(/[̀-ͯ]/g, '')
-        .toLowerCase()
-        .replace(/"/g, '&quot;');
+        .toLowerCase();
     }
 
     function hRating(n) {
@@ -247,40 +248,40 @@
     }
 
     function renderCard(s) {
-      const type = s.type || 'spectacle';
+      const type = esc(s.type || 'spectacle');
       const photo = s.photo
-        ? `<img src="${s.photo}" alt="${s.titre}" loading="lazy" style="width:100%;height:100%;object-fit:cover;">`
-        : `<div class="spectacle-card__img-placeholder" style="background:${s.couleur||'#E8E8E8'};" aria-hidden="true"></div>`;
+        ? `<img src="${esc(s.photo)}" alt="${esc(s.titre)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;">`
+        : `<div class="spectacle-card__img-placeholder" style="background:#E8E8E8;" aria-hidden="true"></div>`;
       const period  = computePeriod(s.date_fin);
       const dateStr = buildDateStr(s.date_debut, s.date_fin);
       const meta = [
-        s.lieu        ? `<span>📍 <strong>${s.lieu}</strong></span>` : '',
+        s.lieu        ? `<span>📍 <strong>${esc(s.lieu)}</strong></span>` : '',
         dateStr       ? `<span>🗓 ${dateStr}</span>` : '',
-        s.duree       ? `<span>⏱ ${s.duree}</span>` : '',
+        s.duree       ? `<span>⏱ ${esc(s.duree)}</span>` : '',
       ].filter(Boolean).join('');
       const searchText = normalize([s.titre, s.description, s.realisateur, s.lieu, s.contenu].filter(Boolean).join(' '));
       return `
-        <article class="spectacle-card" data-period="${period}" data-note="${s.note ?? 2}" data-type="${type}" data-sid="${s.id}" data-search="${searchText}" role="listitem">
+        <article class="spectacle-card" data-period="${period}" data-note="${s.note ?? 2}" data-type="${type}" data-sid="${esc(s.id)}" data-search="${esc(searchText)}" role="listitem">
           <div class="spectacle-card__img">${photo}</div>
           <div class="spectacle-card__body">
             <span class="type-badge type-badge--${type}">${TYPE_LABELS[type] || type}</span><br>
             ${hRating(s.note)}
-            <h2 class="spectacle-card__show-title">${s.titre}</h2>
-            ${s.realisateur ? `<p class="spectacle-card__director">${s.realisateur}</p>` : ''}
-            <p class="spectacle-card__excerpt">${s.description||''}</p>
+            <h2 class="spectacle-card__show-title">${esc(s.titre)}</h2>
+            ${s.realisateur ? `<p class="spectacle-card__director">${esc(s.realisateur)}</p>` : ''}
+            <p class="spectacle-card__excerpt">${esc(s.description)}</p>
             <div class="spectacle-card__meta">${meta}</div>
             <div class="spectacle-card__footer">
-              <a href="${s.lien || ('spectacle.html?id=' + s.id)}" class="spectacle-card__link">Lire la reco →</a>
-              <button class="like-btn" data-sid="${s.id}" aria-pressed="false" aria-label="Aimer ce spectacle">
+              <a href="spectacle.html?id=${encodeURIComponent(s.id)}" class="spectacle-card__link">Lire la reco →</a>
+              <button class="like-btn" data-sid="${esc(s.id)}" aria-pressed="false" aria-label="Aimer ce spectacle">
                 <span class="lk-icon">🤍</span><span class="lk-count">…</span>
               </button>
             </div>
           </div>
         </article>`;
     }
-    fetch(`${SUPA_URL}/rest/v1/spectacles?actif=eq.true&type=in.(spectacle,communaute)&order=created_at.asc`, { headers: SUPA_HEADERS })
-      .then(r => r.json())
-      .then(data => {
+    window.apcsSpectacles
+      .then(list => {
+        const data = list.filter(s => ['spectacle', 'communaute'].includes(s.type || 'spectacle'));
         const grid  = document.getElementById('spectacles-grid');
         const label = document.getElementById('count-label');
         grid.innerHTML = data.map(renderCard).join('') || '<p style="padding:40px;color:var(--gris)">Aucun spectacle pour l\'instant.</p>';

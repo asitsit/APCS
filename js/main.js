@@ -49,18 +49,17 @@ document.querySelectorAll('.nav__links a').forEach(link => {
 });
 
 /* ── Révélation au scroll ───────────────────── */
-const revealEls = document.querySelectorAll('.reveal');
-if (revealEls.length) {
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 });
-  revealEls.forEach(el => observer.observe(el));
-}
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+/* Exposé pour les éléments ajoutés après coup (cartes chargées depuis data/) */
+window.apcsReveal = els => els.forEach(el => revealObserver.observe(el));
+window.apcsReveal(document.querySelectorAll('.reveal'));
 
 /* ══════════════════════════════════════════════
    FILTRES PAGE RECOMMANDATIONS

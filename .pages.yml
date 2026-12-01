@@ -1,0 +1,268 @@
+# Configuration Pages CMS — https://pagescms.org
+# Ouvrir https://app.pagescms.org, se connecter avec GitHub et choisir le dépôt APCS.
+# Chaque enregistrement crée un commit sur GitHub ; le site se met à jour au déploiement suivant.
+
+media:
+  input: assets
+  output: assets
+
+content:
+  # ─────────────── Paris ───────────────
+  - name: spectacles
+    label: Spectacles (Paris)
+    icon: drama
+    type: file
+    path: data/spectacles.json
+    list: true
+    fields:
+      - name: id
+        label: Identifiant
+        type: string
+        required: true
+        description: "Sert dans l'adresse de la fiche (spectacle.html?id=…). Minuscules, sans accents, mots séparés par des tirets, ex. la-vie-revee. Ne pas le changer une fois publié : les likes y sont rattachés."
+      - name: type
+        label: Type
+        type: select
+        default: spectacle
+        options:
+          values:
+            - { value: spectacle, label: Spectacle }
+            - { value: communaute, label: Sortie de la communauté }
+            - { value: recommandation, label: "Recommandation (accueil seulement)" }
+      - name: titre
+        label: Titre
+        type: string
+        required: true
+      - name: lieu
+        label: Lieu
+        type: string
+        description: "Ex. Théâtre de Belleville, Paris 11e"
+      - name: realisateur
+        label: Mise en scène / compagnie
+        type: string
+      - name: date_debut
+        label: Date de début
+        type: date
+        default: ""
+        options:
+          format: yyyy-MM-dd
+      - name: date_fin
+        label: Date de fin
+        type: date
+        default: ""
+        description: "Après cette date, le spectacle passe dans « On s'en souvient »."
+        options:
+          format: yyyy-MM-dd
+      - name: duree
+        label: Durée
+        type: string
+        description: "Ex. 1h30 sans entracte"
+      - name: note
+        label: Note d'Hélène
+        type: select
+        default: 2
+        options:
+          values:
+            - { value: 3, label: "HHH — Coup de cœur absolu" }
+            - { value: 2, label: "HH — Très recommandé" }
+            - { value: 1, label: "H — Recommandé" }
+            - { value: 0, label: "Bof" }
+      - name: photo
+        label: Photo
+        type: image
+        description: "Image envoyée ici, ou adresse d'une image en ligne."
+        options:
+          path: assets/spectacles
+          extensions: [jpg, jpeg, png, webp]
+      - name: description
+        label: Résumé court (cartes)
+        type: text
+        description: "2-3 phrases pour donner envie."
+      - name: intro
+        label: Citation d'accroche (en-tête de la fiche)
+        type: string
+      - name: contenu
+        label: Corps de l'article
+        type: text
+        description: "Séparez les paragraphes par une ligne vide."
+      - name: public_cible
+        label: Pour quel public
+        type: string
+      - name: lien_officiel
+        label: Site du théâtre
+        type: string
+        description: "Adresse complète, https://…"
+      - name: likes_seed
+        label: Likes de départ
+        type: number
+        default: 0
+        description: "Ajoutés aux vrais likes des visiteurs."
+      - name: actif
+        label: Visible sur le site
+        type: boolean
+        default: true
+
+  # ─────────────── Avignon ───────────────
+  - name: avignon-2026
+    label: Avignon 2026
+    icon: tent
+    type: file
+    path: data/avignon-2026.json
+    list: true
+    fields:
+      - name: titre
+        label: Titre
+        type: string
+        required: true
+      - name: sous_titre
+        label: Petit texte après le titre
+        type: string
+        description: "Facultatif, en gris, ex. #1"
+      - name: note
+        label: Note d'Hélène (section)
+        type: select
+        default: 2
+        options:
+          values:
+            - { value: 3, label: "HHH — Coup de cœur absolu" }
+            - { value: 2, label: "HH — Très recommandé" }
+            - { value: 1, label: "H — Recommandé" }
+            - { value: 0, label: "Bof" }
+      - name: genre
+        label: Genre (texte affiché)
+        type: string
+        description: "Ex. Théâtre, Seul en scène, Danse · Magie"
+      - name: style
+        label: Couleur du genre
+        type: select
+        default: theatre
+        options:
+          values:
+            - { value: theatre, label: Théâtre }
+            - { value: danse, label: Danse }
+            - { value: cirque, label: Cirque }
+            - { value: vivant, label: Spectacle vivant }
+      - name: badge
+        label: Pastille
+        type: string
+        description: "Facultatif, ex. Déjà vu, Déjà reco"
+      - name: photo
+        label: Visuel
+        type: image
+        description: "Sans visuel, un 🎭 s'affiche."
+        options:
+          path: assets/spectacles/avignon-2026
+          extensions: [jpg, jpeg, png, webp]
+      - name: compagnie
+        label: Compagnie / commentaire
+        type: string
+      - name: remarque
+        label: Remarque en couleur
+        type: string
+        description: "Facultatif, ex. Déjà vu, et elle y retourne !"
+      - name: lieu
+        label: Lieu · horaire · durée
+        type: string
+        description: "Ex. Théâtre des Carmes · 10h · 1h20 (le 📍 s'ajoute tout seul si la ligne commence par un nom de lieu)"
+      - name: lien
+        label: Lien
+        type: string
+        description: "Adresse complète, https://…"
+      - name: texte_lien
+        label: Texte du lien
+        type: string
+        description: "Vide = « Voir → »"
+      - name: mention
+        label: Texte si pas de lien
+        type: string
+        description: "Ex. Lien à venir"
+      - name: complet
+        label: Complet (carte grisée)
+        type: boolean
+        default: false
+      - name: masque
+        label: Masquer
+        type: boolean
+        default: false
+
+  - name: avignon-2025
+    label: Avignon 2025
+    icon: tent
+    type: file
+    path: data/avignon-2025.json
+    list: true
+    fields:
+      - name: titre
+        label: Titre
+        type: string
+        required: true
+      - name: sous_titre
+        label: Petit texte après le titre
+        type: string
+        description: "Facultatif, en gris, ex. #1"
+      - name: note
+        label: Note d'Hélène (section)
+        type: select
+        default: 2
+        options:
+          values:
+            - { value: 3, label: "HHH — Coup de cœur absolu" }
+            - { value: 2, label: "HH — Très recommandé" }
+            - { value: 1, label: "H — Recommandé" }
+            - { value: 0, label: "Bof" }
+      - name: genre
+        label: Genre (texte affiché)
+        type: string
+        description: "Ex. Théâtre, Seul en scène, Danse · Magie"
+      - name: style
+        label: Couleur du genre
+        type: select
+        default: theatre
+        options:
+          values:
+            - { value: theatre, label: Théâtre }
+            - { value: danse, label: Danse }
+            - { value: cirque, label: Cirque }
+            - { value: vivant, label: Spectacle vivant }
+      - name: badge
+        label: Pastille
+        type: string
+        description: "Facultatif, ex. Déjà vu, Déjà reco"
+      - name: photo
+        label: Visuel
+        type: image
+        description: "Sans visuel, un 🎭 s'affiche."
+        options:
+          path: assets/spectacles
+          extensions: [jpg, jpeg, png, webp]
+      - name: compagnie
+        label: Compagnie / commentaire
+        type: string
+      - name: remarque
+        label: Remarque en couleur
+        type: string
+        description: "Facultatif, ex. Déjà vu, et elle y retourne !"
+      - name: lieu
+        label: Lieu · horaire · durée
+        type: string
+        description: "Ex. Théâtre des Carmes · 10h · 1h20 (le 📍 s'ajoute tout seul si la ligne commence par un nom de lieu)"
+      - name: lien
+        label: Lien
+        type: string
+        description: "Adresse complète, https://…"
+      - name: texte_lien
+        label: Texte du lien
+        type: string
+        description: "Vide = « Voir → »"
+      - name: mention
+        label: Texte si pas de lien
+        type: string
+        description: "Ex. Lien à venir"
+      - name: complet
+        label: Complet (carte grisée)
+        type: boolean
+        default: false
+      - name: masque
+        label: Masquer
+        type: boolean
+        default: false

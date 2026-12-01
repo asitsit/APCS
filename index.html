@@ -178,6 +178,7 @@
   </footer>
 
   <script src="js/supabase-config.js"></script>
+  <script src="js/data.js"></script>
   <script src="js/main.js"></script>
   <script src="js/likes.js"></script>
   <script>
@@ -185,28 +186,29 @@
     const TYPE_LABELS = { spectacle: 'Spectacle', recommandation: 'Recommandation', communaute: 'Sortie de la communauté' };
 
     function hRating(n) {
-      if (!n) return '';
+      if (n == null) return ''; /* 0 = Bof : trois H gris */
       const spots = Array.from({length:3}, (_,i) => `<span class="${i < n ? 'h-on' : 'h-off'}">H</span>`).join('');
       return `<span class="h-rating">${spots}</span>`;
     }
 
+    const esc = window.apcsEsc;
     function renderCard(s) {
-      const type = s.type || 'spectacle';
+      const type = esc(s.type || 'spectacle');
       const photo = s.photo
-        ? `<img src="${s.photo}" alt="${s.titre}" loading="lazy" style="width:100%;height:100%;object-fit:cover;">`
-        : `<div class="spectacle-card__img-placeholder" style="background:${s.couleur||'#E8E8E8'};" aria-hidden="true"></div>`;
+        ? `<img src="${esc(s.photo)}" alt="${esc(s.titre)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;">`
+        : `<div class="spectacle-card__img-placeholder" style="background:#E8E8E8;" aria-hidden="true"></div>`;
       return `
-        <article class="spectacle-card" data-sid="${s.id}" role="listitem">
+        <article class="spectacle-card" data-sid="${esc(s.id)}" role="listitem">
           <div class="spectacle-card__img">${photo}</div>
           <div class="spectacle-card__body">
             <span class="type-badge type-badge--${type}">${TYPE_LABELS[type] || type}</span><br>
             ${hRating(s.note)}
-            ${s.lieu ? `<p class="spectacle-card__company-name">${s.lieu}</p>` : ''}
-            <p class="spectacle-card__show-title">${s.titre}</p>
-            <p class="spectacle-card__excerpt">${s.description||''}</p>
+            ${s.lieu ? `<p class="spectacle-card__company-name">${esc(s.lieu)}</p>` : ''}
+            <p class="spectacle-card__show-title">${esc(s.titre)}</p>
+            <p class="spectacle-card__excerpt">${esc(s.description)}</p>
             <div class="spectacle-card__footer">
-              <a href="${s.lien || ('spectacle.html?id=' + s.id)}" class="spectacle-card__link">Lire →</a>
-              <button class="like-btn" data-sid="${s.id}" aria-pressed="false" aria-label="Aimer ce spectacle">
+              <a href="spectacle.html?id=${encodeURIComponent(s.id)}" class="spectacle-card__link">Lire →</a>
+              <button class="like-btn" data-sid="${esc(s.id)}" aria-pressed="false" aria-label="Aimer ce spectacle">
                 <span class="lk-icon">🤍</span><span class="lk-count">…</span>
               </button>
             </div>
@@ -214,9 +216,9 @@
         </article>`;
     }
 
-    fetch(`${SUPA_URL}/rest/v1/spectacles?actif=eq.true&order=created_at.desc`, { headers: SUPA_HEADERS })
-      .then(r => r.json())
-      .then(data => {
+    window.apcsSpectacles
+      .then(list => {
+        const data = list.slice().reverse(); /* les derniers ajoutés en premier */
         const grid  = document.getElementById('feed-grid');
         const label = document.getElementById('count-label');
         grid.innerHTML = data.map(renderCard).join('') || '<p style="padding:40px;color:var(--gris)">Rien pour l\'instant.</p>';

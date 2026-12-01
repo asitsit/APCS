@@ -124,20 +124,21 @@
     </div>
   </footer>
 
-  <script src="js/supabase-config.js"></script>
+  <script src="js/data.js"></script>
   <script src="js/main.js"></script>
   <script>
   (function() {
+    const esc = window.apcsEsc;
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
 
     if (!id) { show404(); return; }
 
-    fetch(`${SUPA_URL}/rest/v1/spectacles?id=eq.${encodeURIComponent(id)}&actif=eq.true`, { headers: SUPA_HEADERS })
-      .then(r => r.json())
-      .then(data => {
-        if (!data || !data.length) { show404(); return; }
-        render(data[0]);
+    window.apcsSpectacles
+      .then(list => {
+        const s = list.find(x => x.id === id);
+        if (!s) { show404(); return; }
+        render(s);
       })
       .catch(() => show404());
 
@@ -152,14 +153,16 @@
     }
 
     function hLabel(n) {
-      const h = 'H'.repeat(n);
-      const txt = n >= 3 ? 'Coup de cœur absolu' : n >= 2 ? 'Très recommandé' : 'Recommandé';
+      n = Number.isFinite(n) ? Math.max(0, Math.min(3, n)) : 2;
+      /* 3 positions, les inactives en gris (0 = Bof) */
+      const h = Array.from({ length: 3 }, (_, i) => `<span class="${i < n ? 'h-on' : 'h-off'}">H</span>`).join('');
+      const txt = n >= 3 ? 'Coup de cœur absolu' : n === 2 ? 'Très recommandé' : n === 1 ? 'Recommandé' : 'Bof';
       return { h, txt };
     }
 
     function descToParagraphs(text) {
       if (!text) return '';
-      return text.split(/\n\n+/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+      return String(text).trim().split(/\n\s*\n+/).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
     }
 
     function render(s) {
@@ -185,16 +188,16 @@
 
       /* ── Meta ── */
       const metaItems = [];
-      if (s.lieu)         metaItems.push(`<div class="article-meta__item" role="listitem"><span>📍</span><div><span>Lieu</span><strong>${s.lieu}</strong></div></div>`);
+      if (s.lieu)         metaItems.push(`<div class="article-meta__item" role="listitem"><span>📍</span><div><span>Lieu</span><strong>${esc(s.lieu)}</strong></div></div>`);
       const dateStr = buildDateStr(s.date_debut, s.date_fin);
       if (dateStr)        metaItems.push(`<div class="article-meta__item" role="listitem"><span>🗓</span><div><span>Dates</span><strong>${dateStr}</strong></div></div>`);
-      if (s.duree)        metaItems.push(`<div class="article-meta__item" role="listitem"><span>⏱</span><div><span>Durée</span><strong>${s.duree}</strong></div></div>`);
-      if (s.realisateur)  metaItems.push(`<div class="article-meta__item" role="listitem"><span>🎬</span><div><span>Mise en scène</span><strong>${s.realisateur}</strong></div></div>`);
-      if (s.public_cible) metaItems.push(`<div class="article-meta__item" role="listitem"><span>👥</span><div><span>Public</span><strong>${s.public_cible}</strong></div></div>`);
+      if (s.duree)        metaItems.push(`<div class="article-meta__item" role="listitem"><span>⏱</span><div><span>Durée</span><strong>${esc(s.duree)}</strong></div></div>`);
+      if (s.realisateur)  metaItems.push(`<div class="article-meta__item" role="listitem"><span>🎬</span><div><span>Mise en scène</span><strong>${esc(s.realisateur)}</strong></div></div>`);
+      if (s.public_cible) metaItems.push(`<div class="article-meta__item" role="listitem"><span>👥</span><div><span>Public</span><strong>${esc(s.public_cible)}</strong></div></div>`);
       document.getElementById('s-meta').innerHTML = metaItems.join('');
 
       /* ── Note ── */
-      const { h, txt } = hLabel(s.note || 2);
+      const { h, txt } = hLabel(s.note ?? 2);
       document.getElementById('s-note').innerHTML = `
         <span class="article-note__stars" style="font-family:var(--font-titre);font-weight:700;font-size:1.5rem;letter-spacing:4px;color:var(--accent);">${h}</span>
         <span style="font-size:0.9rem;color:var(--gris);font-weight:400;">Note d'Hélène — ${txt}</span>`;
@@ -213,19 +216,19 @@
       let asideHTML = '';
 
       if (s.photo) {
-        asideHTML += `<div class="aside-card" style="padding:0;overflow:hidden;"><img src="${s.photo}" alt="Affiche — ${s.titre}" style="width:100%;display:block;height:280px;object-fit:cover;object-position:center top;"></div>`;
+        asideHTML += `<div class="aside-card" style="padding:0;overflow:hidden;"><img src="${esc(s.photo)}" alt="Affiche — ${esc(s.titre)}" style="width:100%;display:block;height:280px;object-fit:cover;object-position:center top;"></div>`;
       }
 
       const infos = [];
-      if (s.lieu)        infos.push(`<div class="aside-card__item"><span>Lieu</span><strong>${s.lieu}</strong></div>`);
+      if (s.lieu)        infos.push(`<div class="aside-card__item"><span>Lieu</span><strong>${esc(s.lieu)}</strong></div>`);
       if (dateStr)       infos.push(`<div class="aside-card__item"><span>Dates</span><strong>${dateStr}</strong></div>`);
-      if (s.duree)       infos.push(`<div class="aside-card__item"><span>Durée</span><strong>${s.duree}</strong></div>`);
-      if (s.realisateur) infos.push(`<div class="aside-card__item"><span>Mise en scène</span><strong>${s.realisateur}</strong></div>`);
+      if (s.duree)       infos.push(`<div class="aside-card__item"><span>Durée</span><strong>${esc(s.duree)}</strong></div>`);
+      if (s.realisateur) infos.push(`<div class="aside-card__item"><span>Mise en scène</span><strong>${esc(s.realisateur)}</strong></div>`);
 
       if (infos.length || s.lien_officiel) {
         asideHTML += `<div class="aside-card"><h3>Infos pratiques</h3><div class="aside-card__list">${infos.join('')}</div>`;
         if (s.lien_officiel) {
-          asideHTML += `<a href="${s.lien_officiel}" class="btn btn--primary" target="_blank" rel="noopener noreferrer" style="margin-top:16px;">Site du théâtre →</a>`;
+          asideHTML += `<a href="${esc(s.lien_officiel)}" class="btn btn--primary" target="_blank" rel="noopener noreferrer" style="margin-top:16px;">Site du théâtre →</a>`;
         }
         asideHTML += `</div>`;
       }
